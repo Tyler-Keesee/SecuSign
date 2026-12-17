@@ -2,6 +2,7 @@ import os
 import logging
 import smtplib
 import sqlite3
+from contextlib import closing
 import socket
 import jwt
 from datetime import datetime, timedelta
@@ -185,12 +186,9 @@ def register():
         return jsonify({"error": "Missing required fields"}), 400
     hashed_password = generate_password_hash(password)
     try:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute("INSERT INTO users (username, password, email, role) VALUES (?, ?, ?, ?)",
-                       (username, hashed_password, email, "user"))
-        conn.commit()
-        conn.close()
+        with closing(sqlite3.connect(DB_PATH)) as conn, conn:
+            conn.execute("INSERT INTO users (username, password, email, role) VALUES (?, ?, ?, ?)",
+                         (username, hashed_password, email, "user"))
         return jsonify({"message": "User registered successfully"}), 201
     except sqlite3.IntegrityError:
         return jsonify({"error": "User already exists"}), 400

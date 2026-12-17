@@ -2,16 +2,22 @@ name: SecuSign prototype checks
 on:
   push:
     branches: [main]
-    paths: ['SecuSign.py', 'requirements.txt', 'tests/**', '.github/workflows/ci.yml']
   pull_request:
-    paths: ['SecuSign.py', 'requirements.txt', 'tests/**', '.github/workflows/ci.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
